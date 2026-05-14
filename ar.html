@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAR 相機</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v7.0.0/dist/aframe-extras.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  </head>
+  <body class="ar-page">
+    <div id="ar-stage" class="ar-stage"></div>
+    <section class="ar-hud" aria-label="AR 相機控制">
+      <div>
+        <p class="eyebrow">WebAR Camera</p>
+        <h1>辨識圖疊加預覽</h1>
+        <p id="ar-status">正在載入 AR 設定</p>
+      </div>
+      <div class="ar-actions">
+        <button id="start-ar" class="primary-button" type="button" disabled>開始相機</button>
+        <button id="stop-ar" class="secondary-button" type="button" disabled>停止</button>
+        <button id="tracking-mode" class="secondary-button" type="button" aria-pressed="true">追蹤：即時</button>
+        <button id="mirror-camera" class="secondary-button" type="button" aria-pressed="false">左右反轉</button>
+        <a class="ghost-link light" href="./index.html">返回編輯</a>
+      </div>
+    </section>
+    <script type="module" src="./ar.js"></script>
+  </body>
+</html>

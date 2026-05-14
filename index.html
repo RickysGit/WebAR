@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAR 辨識圖編輯器</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">WebAR Image Tracking</p>
+          <h1>AR 辨識圖與 3D 物件設定</h1>
+        </div>
+        <a class="ghost-link" href="./ar.html">開啟相機頁</a>
+      </header>
+
+      <section class="module module-marker" aria-labelledby="marker-title">
+        <div class="module-copy">
+          <span class="step">01</span>
+          <h2 id="marker-title">上傳任意圖片作為 AR 辨識圖</h2>
+          <p>圖片會在瀏覽器端編譯成 MindAR 目標檔。紋理清楚、對比高、特徵分布平均的圖片會比較穩定。</p>
+          <label class="file-drop" for="marker-input">
+            <span class="file-drop-title">選擇圖片</span>
+            <span class="file-drop-meta">支援 JPG、PNG、WebP</span>
+          </label>
+          <input id="marker-input" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" />
+          <div class="status-line" id="marker-status" role="status">尚未上傳辨識圖</div>
+          <progress id="compile-progress" class="compile-progress" value="0" max="100" hidden></progress>
+          <button id="recompile-marker" class="secondary-button compact-button" type="button" hidden>重新編譯辨識圖</button>
+        </div>
+        <div class="marker-preview" aria-label="辨識圖預覽">
+          <img id="marker-preview-image" alt="已上傳的辨識圖預覽" />
+          <div id="marker-empty" class="marker-empty">辨識圖預覽</div>
+        </div>
+      </section>
+
+      <section class="module" aria-labelledby="object-title">
+        <div class="module-copy">
+          <span class="step">02</span>
+          <h2 id="object-title">選擇要顯示的 3D 物件</h2>
+          <p>可以直接使用預設幾何體，也可以上傳自訂 GLB/glTF。建議使用 GLB，因為單一檔案最適合在瀏覽器 AR 中傳遞。</p>
+        </div>
+        <div class="object-panel">
+          <fieldset class="segmented" aria-label="3D 物件類型">
+            <label>
+              <input type="radio" name="object-kind" value="cube" checked />
+              <span>方塊</span>
+            </label>
+            <label>
+              <input type="radio" name="object-kind" value="sphere" />
+              <span>球體</span>
+            </label>
+            <label>
+              <input type="radio" name="object-kind" value="cylinder" />
+              <span>圓柱體</span>
+            </label>
+            <label>
+              <input type="radio" name="object-kind" value="custom" />
+              <span>GLB/glTF</span>
+            </label>
+          </fieldset>
+          <div class="upload-row">
+            <label class="secondary-button" for="model-input">上傳 GLB/glTF</label>
+            <input id="model-input" class="sr-only" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" />
+            <div id="model-status" class="status-line">目前使用預設方塊</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="module module-preview" aria-labelledby="preview-title">
+        <div class="module-copy">
+          <span class="step">03</span>
+          <h2 id="preview-title">預覽模型在辨識圖上的效果</h2>
+          <p>在這裡調整模型相對辨識圖中心的位置、旋轉與大小。設定會同步套用到 AR 相機頁。</p>
+        </div>
+        <div class="preview-workspace">
+          <div class="preview-stage">
+            <canvas id="preview-canvas" aria-label="3D 預覽畫布"></canvas>
+            <div id="preview-message" class="preview-message">載入 3D 預覽中</div>
+          </div>
+          <form class="control-panel" id="transform-form">
+            <div class="control-group">
+              <h3>位置</h3>
+              <label class="control-row">
+                <span>X</span>
+                <input data-transform="position.x" type="range" min="-1" max="1" step="0.01" />
+                <input data-transform-number="position.x" type="number" min="-1" max="1" step="0.01" />
+              </label>
+              <label class="control-row">
+                <span>Y</span>
+                <input data-transform="position.y" type="range" min="-1" max="1" step="0.01" />
+                <input data-transform-number="position.y" type="number" min="-1" max="1" step="0.01" />
+              </label>
+              <label class="control-row">
+                <span>Z</span>
+                <input data-transform="position.z" type="range" min="-0.5" max="1.5" step="0.01" />
+                <input data-transform-number="position.z" type="number" min="-0.5" max="1.5" step="0.01" />
+              </label>
+            </div>
+            <div class="control-group">
+              <h3>旋轉</h3>
+              <label class="control-row">
+                <span>X</span>
+                <input data-transform="rotation.x" type="range" min="-180" max="180" step="1" />
+                <input data-transform-number="rotation.x" type="number" min="-180" max="180" step="1" />
+              </label>
+              <label class="control-row">
+                <span>Y</span>
+                <input data-transform="rotation.y" type="range" min="-180" max="180" step="1" />
+                <input data-transform-number="rotation.y" type="number" min="-180" max="180" step="1" />
+              </label>
+              <label class="control-row">
+                <span>Z</span>
+                <input data-transform="rotation.z" type="range" min="-180" max="180" step="1" />
+                <input data-transform-number="rotation.z" type="number" min="-180" max="180" step="1" />
+              </label>
+            </div>
+            <div class="control-group">
+              <h3>大小</h3>
+              <label class="control-row">
+                <span>S</span>
+                <input data-transform="scale" type="range" min="0.05" max="2" step="0.01" />
+                <input data-transform-number="scale" type="number" min="0.05" max="2" step="0.01" />
+              </label>
+            </div>
+          </form>
+        </div>
+        <div class="camera-launch">
+          <div>
+            <h3>AR 相機</h3>
+            <p id="launch-status">上傳並完成編譯辨識圖後，即可在第二頁開啟相機。</p>
+          </div>
+          <button id="open-ar" class="primary-button" type="button" disabled>開啟第二頁相機</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
